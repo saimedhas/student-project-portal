@@ -1,0 +1,247 @@
+openapi: 3.0.3
+info:
+  title: Student Mini Project Management Portal API
+  description: >
+    This is the interactive API documentation for the Student Mini Project Management Portal. 
+    It features a dual-mode storage layer with automatic database connection fallback.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+paths:
+  /api/tasks:
+    get:
+      summary: Retrieve all project tasks
+      description: Returns a list of all tasks. Supports filtering by search terms, status, and custom sorting.
+      parameters:
+        - name: search
+          in: query
+          description: Search keyword matching title or description (case-insensitive)
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Filter tasks by current progress status
+          required: false
+          schema:
+            type: string
+            enum: [Pending, In Progress, Completed]
+        - name: sort
+          in: query
+          description: Sort tasks by creation date
+          required: false
+          schema:
+            type: string
+            enum: [newest, oldest]
+            default: newest
+      responses:
+        '200':
+          description: A successful response containing the list of tasks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  count:
+                    type: integer
+                    example: 2
+                  storage:
+                    type: string
+                    example: in-memory-fallback
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: Create a new project task
+      description: Adds a new task to the database (or in-memory fallback list). Validates that title and description are not empty.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - description
+              properties:
+                title:
+                  type: string
+                  example: Compiler Design Lab
+                description:
+                  type: string
+                  example: Implement lexical analyzer in C using Lex.
+                status:
+                  type: string
+                  enum: [Pending, In Progress, Completed]
+                  default: Pending
+      responses:
+        '201':
+          description: Task created successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Task created successfully
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          description: Validation error (e.g. empty title or description).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal Server Error
+
+  /api/tasks/{id}:
+    get:
+      summary: Get details of a single task
+      description: Returns the detailed object for a specific task ID.
+      parameters:
+        - name: id
+          in: path
+          description: Unique task identifier (MongoDB ObjectId or Memory reference string)
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Task found.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '404':
+          description: Task not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Update an existing task
+      description: Updates task details (title, description, status).
+      parameters:
+        - name: id
+          in: path
+          description: Unique task identifier
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: Updated Compiler Design Lab
+                description:
+                  type: string
+                  example: Implement parser using Yacc.
+                status:
+                  type: string
+                  enum: [Pending, In Progress, Completed]
+      responses:
+        '200':
+          description: Task updated successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Task updated successfully
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          description: Validation error.
+        '404':
+          description: Task not found.
+    delete:
+      summary: Delete a task
+      description: Deletes the specified task from the storage.
+      parameters:
+        - name: id
+          in: path
+          description: Unique task identifier
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Task deleted successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Task deleted successfully
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '404':
+          description: Task not found.
+
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          example: mem_mqtstngt5ds2
+        title:
+          type: string
+          example: Compiler Design Lab
+        description:
+          type: string
+          example: Implement lexical analyzer in C.
+        status:
+          type: string
+          example: Pending
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-06-25T17:46:09.985Z'
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: Title is required and cannot be empty

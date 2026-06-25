@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import taskRoutes from './routes/taskRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yamljs';
 
 // Load environment variables
 dotenv.config();
@@ -24,10 +26,16 @@ app.use(cors({
 // Body parser middleware
 app.use(express.json());
 
+const swaggerDocument = YAML.load('./swagger.yaml');
+
+// Mount Swagger UI on /api-docs
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+
 // Main entry check route
 app.get('/', (req, res) => {
   res.json({
     message: 'Welcome to the Student Mini Project Management Portal API',
+    apiDocumentation: `http://localhost:${PORT}/api-docs`,
     storageMode: global.isUsingInMemoryFallback ? 'In-Memory Fallback Mode' : 'MongoDB Database Mode',
     isInMemoryFallback: !!global.isUsingInMemoryFallback
   });
