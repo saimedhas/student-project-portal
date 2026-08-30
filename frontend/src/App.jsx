@@ -9,6 +9,7 @@ import TaskModal from './components/TaskModal';
 import ConfirmationModal from './components/ConfirmationModal';
 import Spinner from './components/Spinner';
 import EmptyState from './components/EmptyState';
+import ReactBitsPreloader from './components/ReactBitsPreloader';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/tasks';
 
@@ -157,6 +158,9 @@ function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+      {/* React Bits Animated Preloader & Cold Start Gesture */}
+      <ReactBitsPreloader isLoading={isLoading} />
+
       <Toaster 
         position="top-right"
         toastOptions={{

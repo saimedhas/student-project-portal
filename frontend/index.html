@@ -7,8 +7,18 @@
     <meta name="description" content="Student Mini Project Management Portal - Easily create, search, sort, and manage academic project tasks with automatic fallback storage and sleek developer metrics dashboard." />
     <title>Student Project Portal - Mini Project Management Tool</title>
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="margin: 0; background-color: #020617; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif;">
+    <div id="root">
+      <!-- Instant HTML Splash Screen while JS bundle loads -->
+      <div style="position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #020617; color: #ffffff; font-family: system-ui, sans-serif; z-index: 9999;">
+        <div style="width: 56px; height: 56px; border: 4px solid rgba(99, 102, 241, 0.2); border-top-color: #6366f1; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 20px;"></div>
+        <h2 style="font-size: 1.25rem; font-weight: 600; margin: 0 0 8px 0; background: linear-gradient(to right, #ffffff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Student Project Portal</h2>
+        <p style="font-size: 0.875rem; color: #818cf8; margin: 0;">Loading application & warming server...</p>
+        <style>
+          @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        </style>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
